@@ -1,1 +1,78 @@
-<p>reporte9 works!</p>
+<div class="flex items-center justify-between py-4">
+  <h1 class="text-3xl font-semibold dark:text-white">9. ÓRDENES POR MANTENIMIENTO</h1>
+</div>
+<form [formGroup]="buscadorFormGroup" (ngSubmit)="obtenerReporte()" class="filtros">
+  <div class="mantenimiento">
+    <label for="mantenimiento9">Mantenimiento</label>
+    <ng-select labelForId="mantenimiento9" [items]="listaMantenimientos" bindLabel="dato" bindValue="id"
+      formControlName="mantenimientoId" [clearable]="false" placeholder="Buscar por ID o descripción" appendTo="body" />
+  </div>
+  <div class="sucursal">
+    <label for="sucursal9">Sucursal</label>
+    <ng-select labelForId="sucursal9" [items]="listaSucursales" bindLabel="descripcion" bindValue="id"
+      formControlName="sucursal" [clearable]="false" appendTo="body" />
+  </div>
+  <div>
+    <label for="vehiculo9">Vehículo (interno / placa)</label>
+    <ng-select labelForId="vehiculo9" [items]="listaVehiculos" bindLabel="dato" bindValue="id"
+      formControlName="vehiculoId" [clearable]="false" appendTo="body" />
+  </div>
+  <div>
+    <label for="desde9">Entrada desde</label>
+    <input id="desde9" type="date" formControlName="fechaInicio" class="dark:bg-gray-900 dark:text-white">
+  </div>
+  <div>
+    <label for="hasta9">Entrada hasta</label>
+    <input id="hasta9" type="date" formControlName="fechaFinal" class="dark:bg-gray-900 dark:text-white">
+  </div>
+  <button mat-flat-button type="submit" [disabled]="cargando || buscadorFormGroup.invalid">
+    <mat-icon>refresh</mat-icon> Actualizar
+  </button>
+</form>
+<p class="text-sm text-gray-500 dark:text-gray-300 my-3">Deja las fechas vacías para consultar todo el historial. Incluye órdenes pendientes, finalizadas e inactivas.</p>
+@if (error) { <p role="alert" class="text-red-600 my-4">{{ error }}</p> }
+@if (cargando) { <p role="status" class="my-4">Consultando órdenes...</p> }
+@if (!buscadorFormGroup.controls.mantenimientoId.value) {
+  <p class="my-4">Selecciona un mantenimiento para ver sus órdenes.</p>
+}
+@if (consultado) {
+  <div class="resultados-barra">
+    <div><span class="resultados-etiqueta">RESULTADOS DEL REPORTE</span>
+      <p class="resultados-total" role="status">{{ lista.length }} órdenes</p></div>
+    <div class="acciones">
+      <button mat-stroked-button type="button" (click)="descargarExcel()" [disabled]="cargando || !lista.length">
+        <mat-icon>download</mat-icon> Descargar Excel
+      </button>
+      <button mat-stroked-button type="button" (click)="imprimir()" [disabled]="cargando || !lista.length">
+        <mat-icon>print</mat-icon> Imprimir
+      </button>
+    </div>
+  </div>
+  <div class="table-container">
+    <table class="tabla-estilizada" aria-label="Órdenes por mantenimiento">
+      <thead><tr>
+        <th>N.º</th><th>Código</th><th>Sucursal / Taller</th><th>Interno</th><th>Placa</th>
+        <th>Mantenimiento</th><th>Entrada</th><th>Salida</th><th>Km actual</th><th>Km próximo</th><th>Estado</th><th>Detalle</th>
+      </tr></thead>
+      <tbody>
+        @for (item of lista; track item.id) {
+          <tr>
+            <td>{{ item.numero }}</td><td>{{ item.codigo }}</td>
+            <td>{{ item.sucursal }}<br>{{ item.taller }}</td>
+            <td>{{ item.vehiculoInterno }}</td><td>{{ item.vehiculoPlaca }}</td>
+            <td class="descripcion">{{ item.mantenimientoDescripcion }}<br><small>{{ item.mantenimientoTipo }}</small></td>
+            <td>{{ item.fechaEntrada | date:'dd/MM/yyyy' }}</td>
+            <td>{{ item.fechaSalida | date:'dd/MM/yyyy' }}</td>
+            <td>{{ item.kilometrajeActual }}</td><td>{{ item.kilometrajeProximo }}</td>
+            <td><span class="estado" [class.finalizada]="item.finalizado" [class.pendiente]="!item.finalizado">{{ item.finalizado ? 'Finalizada' : 'Pendiente' }}</span>
+              @if (item.activo === false) { <small class="inactiva">Inactiva</small> }
+            </td>
+            <td><a mat-button [routerLink]="['/administracion/ordenes/detalle', item.id]">Ver orden</a></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="12" class="sin-resultados">No hay órdenes para el mantenimiento y los filtros seleccionados.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

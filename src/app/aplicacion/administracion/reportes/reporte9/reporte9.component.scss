@@ -1,0 +1,35 @@
+:host { display: block; }
+.filtros { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(160px, 1fr) minmax(160px, 1fr) auto; gap: 1rem; align-items: end; }
+.mantenimiento { grid-column: 1 / 3; min-width: 0; }
+.sucursal { grid-column: 3 / -1; min-width: 0; }
+label { display: block; font-weight: 600; margin-bottom: .5rem; }
+input[type=date] { width: 100%; padding: .55rem; border: 1px solid #9ca3af; border-radius: 4px; }
+.table-container { overflow-x: auto; }
+td { vertical-align: top; }
+@media (max-width: 767px) { .filtros { grid-template-columns: 1fr; } .mantenimiento, .sucursal { grid-column: 1 / -1; } }
+
+.resultados-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.5rem 0 1rem; }
+.resultados-etiqueta { font-size: .7rem; letter-spacing: .08em; font-weight: 700; color: #64748b; }
+.resultados-total { margin: .2rem 0 0; font-size: 1.35rem; font-weight: 700; }
+.acciones { display: flex; flex-wrap: wrap; gap: .65rem; }
+.table-container { border: 1px solid #dce5df; border-radius: 12px; max-height: 70vh; background: #fff; }
+.tabla-estilizada { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .82rem; color: #243c30; }
+.tabla-estilizada th { position: sticky; top: 0; z-index: 1; background: #edf5ef; padding: 14px 16px; text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; border-bottom: 2px solid #d1e3d6; }
+.tabla-estilizada td { padding: 14px 16px; border-bottom: 1px solid #e7ede9; line-height: 1.5; white-space: nowrap; }
+.tabla-estilizada tr:last-child td { border-bottom: 0; }
+.tabla-estilizada tbody tr:nth-child(even) { background: #f8faf9; }
+.tabla-estilizada tbody tr:hover { background: #eff8f1; }
+.tabla-estilizada .descripcion { min-width: 260px; max-width: 420px; white-space: normal; }
+.tabla-estilizada small { display: block; color: #66776e; font-size: .7rem; margin-top: .3rem; }
+.tabla-estilizada td:nth-child(9), .tabla-estilizada td:nth-child(10) { text-align: right; font-variant-numeric: tabular-nums; }
+.estado { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; }
+.finalizada { background: #dcfce7; color: #166534; }
+.pendiente { background: #fef3c7; color: #92400e; }
+.tabla-estilizada .sin-resultados { padding: 40px 20px; text-align: center; color: #64748b; }
+:host-context(.dark) .table-container { background: #111c17; border-color: #34483b; }
+:host-context(.dark) .tabla-estilizada { color: #e2eee6; }
+:host-context(.dark) .tabla-estilizada th { background: #243b2c; border-color: #415b49; }
+:host-context(.dark) .tabla-estilizada td { border-color: #34483b; }
+:host-context(.dark) .tabla-estilizada tbody tr:nth-child(even) { background: #192b20; }
+:host-context(.dark) .tabla-estilizada tbody tr:hover { background: #263f2e; }
+:host-context(.dark) .tabla-estilizada small { color: #adc2b4; }

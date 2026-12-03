@@ -17,6 +17,32 @@ export class OrdenService {
 
   constructor(private firestore: Firestore) { }
 
+  async obtenerReportePorMantenimiento(datos: {
+    mantenimientoId: string; vehiculoId: string; fechaInicio: string; fechaFinal: string; sucursal?: string;
+  }): Promise<any[]> {
+    if (!datos.mantenimientoId) return [];
+    if (datos.fechaInicio && datos.fechaFinal && datos.fechaInicio > datos.fechaFinal) {
+      throw new Error('La fecha inicial no puede ser posterior a la final.');
+    }
+    // Consultar por ID conserva todas las órdenes, incluso las inactivas o sin código.
+    // Los filtros opcionales se aplican sin requerir índices compuestos adicionales.
+    const condiciones = [];
+    if (datos.mantenimientoId !== 'TODOS') condiciones.push(where('mantenimientoId', '==', datos.mantenimientoId));
+    else {
+      if (datos.fechaInicio) condiciones.push(where('fechaEntrada', '>=', datos.fechaInicio));
+      if (datos.fechaFinal) condiciones.push(where('fechaEntrada', '<=', datos.fechaFinal));
+    }
+    const consulta = query(collection(this.firestore, this.url), ...condiciones);
+    const snapshot = await getDocs(consulta);
+    return snapshot.docs.map(documento => ({ ...documento.data(), id: documento.id } as any))
+      .filter(orden => (!datos.vehiculoId || datos.vehiculoId === 'TODOS' || orden.vehiculoId === datos.vehiculoId)
+        && (!datos.sucursal || datos.sucursal === 'TODOS' || orden.sucursal === datos.sucursal)
+        && (!datos.fechaInicio || (orden.fechaEntrada && orden.fechaEntrada >= datos.fechaInicio))
+        && (!datos.fechaFinal || (orden.fechaEntrada && orden.fechaEntrada <= datos.fechaFinal)))
+      .sort((a, b) => String(a.fechaEntrada || '').localeCompare(String(b.fechaEntrada || ''))
+        || (Number(a.codigo) || 0) - (Number(b.codigo) || 0));
+  }
+
 
   async crear(datos: any) {
     // Coerción a número de los campos kilométricos
